@@ -2514,6 +2514,7 @@ function openModal(img){
   const list = (img.dataset.imgs || img.parentElement.dataset.imgs || img.src.split('/').pop()).split(',');
   slider.innerHTML = list.map(f => `<img src="images/${f}" onclick="modalClick(event)">`).join('');
   document.getElementById('modal').style.display = 'block';
+  if (!modalOpen) { history.pushState({gohanModal: 1}, ''); modalOpen = true; }
 }
 function modalClick(e){
   const r = e.target.getBoundingClientRect();
@@ -2534,7 +2535,10 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') modalStep(-1);
   if (e.key === 'Escape') closeModal();
 });
-function closeModal(){ document.getElementById('modal').style.display = 'none'; }
+let modalOpen = false;
+function hideModal(){ document.getElementById('modal').style.display = 'none'; modalOpen = false; }
+function closeModal(){ if (modalOpen) { history.back(); } else { hideModal(); } }
+window.addEventListener('popstate', () => { if (modalOpen) hideModal(); });
 document.getElementById('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
 window.addEventListener('scroll', () => {
   document.getElementById('toTop').style.display = window.scrollY > 600 ? 'block' : 'none';
